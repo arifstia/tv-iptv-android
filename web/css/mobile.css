@@ -1,0 +1,229 @@
+/* ======================================================================
+   Tampilan HP / tablet kecil.
+   Dimuat dengan media query, jadi TV 1920×1080 tidak terpengaruh sama sekali.
+   ====================================================================== */
+@media (max-width: 1100px) {
+  :root { --sidebar-w: 0px; }
+  html { font-size: 15px; }
+
+  .app { display: block; height: 100dvh; }
+
+  /* Sidebar jadi bar navigasi bawah (bisa digeser ke samping). */
+  .sidebar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0; top: auto;
+    width: 100%; height: auto; flex: none;
+    flex-direction: row; align-items: stretch;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    background: #070a12;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+    z-index: 60;
+    overflow: hidden;
+  }
+  .sidebar::after, .brand, .nav-extra, .sidebar-foot { display: none !important; }
+
+  .nav-list {
+    flex-direction: row;
+    flex: 1 1 auto;
+    gap: 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-list::-webkit-scrollbar { display: none; }
+
+  .nav-item {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 58px;
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 9px;
+    border-radius: 12px;
+    font-size: 0.62rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .nav-item .nav-ico { width: 22px; font-size: 1.05rem; }
+  .nav-item .nav-ico .ico-svg { width: 20px; height: 20px; }
+  .nav-item .nav-label { flex: none; font-weight: 650; }
+  .nav-dot, .nav-live { display: none !important; }
+
+  .main {
+    height: 100dvh;
+    padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
+  }
+
+  .view-head {
+    margin: 0 0 14px;
+    padding: 2px 0 10px;
+    background: transparent;
+    box-shadow: none;
+    border-bottom: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .view-head h1 { font-size: 1.5rem; }
+  .view-head p { font-size: 0.84rem; margin-top: 3px; }
+  .head-actions { width: 100%; gap: 8px; flex-wrap: wrap; }
+  .tool-btn { padding: 9px 12px; font-size: 0.82rem; border-radius: 10px; }
+  .tool-btn .ico .ico-svg, .tool-btn > .ico-svg { width: 15px; height: 15px; }
+
+  /* Hero */
+  .hero { min-height: 0; margin-bottom: 20px; border-radius: 18px; }
+  .hero-body { padding: 22px 18px; max-width: none; }
+  .hero h1 { font-size: 1.7rem; margin-bottom: 8px; }
+  .hero p { font-size: 0.9rem; }
+  .hero-badge { font-size: 0.62rem; padding: 5px 10px; margin-bottom: 12px; }
+  .hero-actions { margin-top: 16px; gap: 8px; }
+  .hero-actions .btn { flex: 1 1 40%; justify-content: center; }
+  .hero-stats { gap: 18px; margin-top: 18px; padding-top: 14px; }
+  .stat-value { font-size: 1.2rem; }
+  .stat-label { font-size: 0.68rem; }
+  .hero-bg { opacity: 0.55; }
+  .hero-glow { opacity: 0.7; }
+  .hero-art, .hero-chno { display: none; }
+
+  /* Logo channel tanpa gambar: teks inisial jangan sampai keluar kotak. */
+  .logo-fallback {
+    font-size: 0.5rem;
+    letter-spacing: 0;
+    padding: 0 2px;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .ch-card.is-poster .ch-logo .logo-fallback { font-size: 0.9rem; }
+
+  .home-grid, .settings-grid { grid-template-columns: 1fr; gap: 14px; }
+  .grid, .grid.is-list, .grid.is-poster { grid-template-columns: 1fr; gap: 10px; }
+  .ch-card { padding: 12px 13px; border-radius: 14px; }
+  .ch-logo { width: 46px; height: 46px; flex-basis: 46px; }
+  .ch-name { font-size: 0.95rem; }
+  .ch-sub { font-size: 0.74rem; }
+  .row-scroll .ch-card, .row-scroll .group-card { flex-basis: 82vw; }
+  .row-block { margin-bottom: 24px; }
+  .section-head h2 { font-size: 1.12rem; }
+  .panel { padding: 16px; }
+
+  .chips {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; }
+
+  /* Pengaturan */
+  .set-section { padding: 16px; }
+  .set-row { padding: 12px; gap: 10px; }
+  .set-title { font-size: 0.88rem; }
+  .set-sub { font-size: 0.7rem; }
+  .set-value { font-size: 0.8rem; }
+
+  /* EPG: geser ke samping */
+  .epg-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .epg-ruler, .epg-body { min-width: 720px; }
+  .epg-ruler { margin-left: 132px; }
+  .ruler-label { width: 132px; left: -132px; padding-left: 10px; font-size: 0.6rem; }
+  .epg-ch { width: 132px; flex-basis: 132px; padding: 8px; gap: 7px; }
+  .epg-ch-logo { width: 26px; height: 26px; flex-basis: 26px; }
+  .epg-ch-name { font-size: 0.72rem; }
+  .epg-ch-no { font-size: 0.62rem; }
+  .epg-body { max-height: 58vh; }
+  .p-title { font-size: 0.7rem; }
+  .p-time { font-size: 0.6rem; }
+
+  /* Dialog */
+  .modal { max-height: 88dvh; border-radius: 18px; }
+  .modal-head { padding: 18px 18px 0; }
+  .modal-head h2 { font-size: 1.15rem; }
+  .modal-body { padding: 14px 18px; }
+  .modal-actions { padding: 12px 18px 18px; }
+  .modal-actions .btn { flex: 1 1 auto; justify-content: center; }
+
+  /* Toast */
+  .toast-host {
+    left: 12px; right: 12px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    align-items: stretch;
+  }
+  .toast { max-width: none; font-size: 0.84rem; }
+
+  /* Pemutar */
+  /* Kartu info pemutar: kecil dan menempel di atas kontrol. */
+  .player-info {
+    left: 10px; right: 10px;
+    bottom: calc(146px + env(safe-area-inset-bottom));
+    padding: 14px 16px;
+    border-radius: 16px;
+    max-height: 58dvh;
+    overflow: hidden;
+  }
+  .pi-main { gap: 12px; align-items: flex-start; }
+  .pi-logo { width: 56px; height: 56px; flex-basis: 56px; border-radius: 13px; }
+  .pi-text h1 { font-size: 1.35rem; margin-bottom: 4px; }
+  .pi-now-title { font-size: 0.88rem; }
+  .pi-now-time, .pi-next { font-size: 0.74rem; }
+  .pi-progress { left: 16px; right: 16px; top: 52px; }
+  .pi-clock { font-size: 0.7rem; }
+
+  .player-controls {
+    left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
+    transform: none;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 16px;
+  }
+  .player.overlay-on .player-controls { transform: none; }
+  .pc-btn { min-width: 56px; flex: 0 0 auto; padding: 7px 8px; font-size: 0.6rem; gap: 3px; border-radius: 10px; }
+  .pc-ico { font-size: 1.02rem; }
+  .pc-sep { display: none; }
+
+  .player-clock { top: 10px; right: 12px; font-size: 0.95rem; }
+  .stream-info { top: 10px; left: 10px; width: 210px; padding: 10px 12px; border-radius: 12px; }
+  .si-head { font-size: 0.6rem; }
+  .si-row { font-size: 0.7rem; padding: 3px 0; }
+
+  .side-panel { width: 100%; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); }
+  .side-title h2 { font-size: 1.05rem; }
+  .subtitle-layer { bottom: 12%; font-size: 4.4vw; }
+  .player.sub-raised .subtitle-layer { bottom: 32%; }
+  .zap-overlay { padding: 16px; }
+  .error-card { padding: 20px; margin: 16px; }
+  .error-card h3 { font-size: 1.1rem; }
+
+  .splash-box h1 { font-size: 2rem; }
+}
+
+/* HP dalam posisi mendatar: grid lagi 2 kolom supaya tidak terlalu kosong. */
+@media (max-width: 1100px) and (orientation: landscape) {
+  /* Pemutar mendatar: ringkas supaya video tetap dominan. */
+  .player-info {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    padding: 10px 14px;
+    max-height: 62dvh;
+  }
+  .pi-logo { width: 42px; height: 42px; flex-basis: 42px; border-radius: 10px; }
+  .pi-text h1 { font-size: 1.05rem; }
+  .pi-now-title { font-size: 0.8rem; }
+  .pi-now-time, .pi-next { font-size: 0.68rem; }
+  .player-controls { flex-wrap: nowrap; gap: 2px; padding: 6px; }
+  .pc-btn { min-width: 0; flex: 1 1 0; padding: 6px 4px; font-size: 0.55rem; }
+  .grid, .grid.is-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.is-poster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .main { padding: 10px 12px calc(78px + env(safe-area-inset-bottom)); }
+  .hero { margin-bottom: 14px; }
+  .hero-body { padding: 16px 18px; }
+  .hero h1 { font-size: 1.4rem; }
+  .hero-stats { display: none; }
+}

@@ -1,0 +1,105 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#151021"/>
+      <stop offset="0.52" stop-color="#090810"/>
+      <stop offset="1" stop-color="#0d0712"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="82%" cy="8%" r="78%">
+      <stop offset="0" stop-color="#ff4d6d" stop-opacity="0.92"/>
+      <stop offset="0.45" stop-color="#ff7a45" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ff4d6d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="4%" cy="98%" r="72%">
+      <stop offset="0" stop-color="#7c5cff" stop-opacity="0.72"/>
+      <stop offset="0.55" stop-color="#5b3cff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#5b3cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowC" cx="50%" cy="118%" r="58%">
+      <stop offset="0" stop-color="#2fd8ff" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#2fd8ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ribbonA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff3d67"/>
+      <stop offset="0.55" stop-color="#ff7a45"/>
+      <stop offset="1" stop-color="#ffc247"/>
+    </linearGradient>
+    <linearGradient id="ribbonB" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#5b3cff"/>
+      <stop offset="0.55" stop-color="#b06bff"/>
+      <stop offset="1" stop-color="#7de2ff"/>
+    </linearGradient>
+    <linearGradient id="screenFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="playFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#ffe9ee"/>
+      <stop offset="1" stop-color="#ffc7d2"/>
+    </linearGradient>
+    <linearGradient id="wordFill" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.58" stop-color="#ffe9ee"/>
+      <stop offset="1" stop-color="#ffb7c5"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.20"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blurA" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <filter id="blurB" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="17"/>
+    </filter>
+    <filter id="screenShadow" x="-40%" y="-40%" width="180%" height="190%">
+      <feDropShadow dx="0" dy="20" stdDeviation="24" flood-color="#000000" flood-opacity="0.62"/>
+    </filter>
+    <filter id="wordShadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+    <filter id="playGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="10" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glowA)"/>
+  <rect width="512" height="512" fill="url(#glowB)"/>
+  <rect width="512" height="512" fill="url(#glowC)"/>
+
+  <path d="M-70 402 C 78 300, 182 438, 332 322 S 520 196, 590 268"
+    fill="none" stroke="url(#ribbonA)" stroke-width="64" stroke-linecap="round"
+    opacity="0.62" filter="url(#blurB)"/>
+  <path d="M-60 120 C 86 52, 198 186, 344 96 S 530 44, 592 112"
+    fill="none" stroke="url(#ribbonB)" stroke-width="48" stroke-linecap="round"
+    opacity="0.38" filter="url(#blurA)"/>
+  <path d="M-40 488 C 160 392, 264 500, 420 412 S 552 372, 584 404"
+    fill="none" stroke="#ff7a45" stroke-width="40" stroke-linecap="round"
+    opacity="0.18" filter="url(#blurA)"/>
+
+  <g transform="rotate(-6 256 252)" filter="url(#screenShadow)">
+    <rect x="88" y="146" width="336" height="220" rx="38" fill="url(#screenFill)"
+      stroke="#ffffff" stroke-opacity="0.62" stroke-width="5"/>
+    <rect x="104" y="162" width="304" height="188" rx="27" fill="#08070e" opacity="0.58"/>
+    <path d="M104 220 C 190 170, 300 258, 408 196 L408 189 C 300 250, 190 162, 104 212 Z"
+      fill="url(#shine)"/>
+    <circle cx="386" cy="178" r="8.5" fill="#ff4d6d"/>
+    <circle cx="386" cy="178" r="15" fill="#ff4d6d" opacity="0.28" filter="url(#blurB)"/>
+    <path d="M221 208 L315 256 L221 304 Z" fill="url(#playFill)"
+      stroke="url(#playFill)" stroke-width="16" stroke-linejoin="round" filter="url(#playGlow)"/>
+  </g>
+
+  <text x="256" y="448" text-anchor="middle"
+    font-family="DejaVu Sans, Arial, sans-serif" font-size="62" font-weight="700"
+    letter-spacing="9" fill="url(#wordFill)" opacity="0.96"
+    filter="url(#wordShadow)">IPTV</text>
+
+  <path d="M0 0 H512 V150 C 372 66, 188 92, 0 196 Z" fill="#ffffff" opacity="0.045"/>
+  <rect x="1.5" y="1.5" width="509" height="509" rx="0" fill="none"
+    stroke="#ffffff" stroke-opacity="0.07" stroke-width="3"/>
+</svg>

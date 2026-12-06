@@ -1,0 +1,72 @@
+plugins {
+    id 'com.android.application'
+}
+
+// UI web yang sama dengan versi Tizen disalin ke assets saat build.
+// Sumbernya repo root, jadi tidak ada duplikat file yang perlu dirawat.
+def syncWebAssets = tasks.register('syncWebAssets', Sync) {
+    from(rootProject.file('web')) {
+        include 'index.html'
+        include 'icon.png'
+        include 'css/**'
+        include 'js/**'
+        include 'assets/**'
+        exclude '**/*.map'
+    }
+    into layout.buildDirectory.dir('webassets/www')
+}
+
+android {
+    namespace 'com.arsep.tviptv'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.arsep.tviptv"
+        minSdk 23
+        targetSdk 35
+        versionCode 2
+        versionName "0.1.1"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // APK tes: pakai debug key supaya bisa langsung dipasang.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs += ['build/webassets']
+        }
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*']
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
+    implementation 'androidx.media3:media3-exoplayer-dash:1.4.1'
+    implementation 'androidx.media3:media3-ui:1.4.1'
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
+
+tasks.named('preBuild').configure { dependsOn syncWebAssets }
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach {
+    dependsOn syncWebAssets
+}

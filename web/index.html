@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>TV IPTV — Samsung Tizen</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/mobile.css" media="(max-width: 1100px)">
+  <!-- WAJIB di Tizen: tanpa ini webapis.avplay tidak ada dan video tidak tampil -->
+  <script src="$WEBAPIS/webapis/webapis.js"></script>
+</head>
+<body>
+  <div id="splash" class="splash">
+    <div class="splash-box">
+      <div class="splash-logo"><span>TV</span><i aria-hidden="true"></i></div>
+      <h1>TV IPTV</h1>
+      <p class="splash-sub">samsung tizen · by ar_sep</p>
+      <div class="splash-spinner"></div>
+      <p class="splash-status">Menyiapkan aplikasi…</p>
+    </div>
+  </div>
+
+  <div id="app" class="app">
+    <nav id="sidebar" class="sidebar" aria-label="Menu utama">
+      <div class="brand">
+        <div class="brand-mark">TV</div>
+        <div class="brand-text">
+          <div class="brand-name">TV IPTV</div>
+          <div class="brand-sub">Samsung Tizen</div>
+        </div>
+      </div>
+
+      <ul id="sidebar-menu" class="nav-list"></ul>
+
+      <div class="nav-extra">
+        <button id="nav-playlists" class="nav-mini" data-focusable="true">
+          <span class="nav-ico" aria-hidden="true">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>
+          </span>
+          <span class="nav-label">Playlist</span>
+          <span id="nav-playlists-count" class="nav-count">0</span>
+        </button>
+        <button id="nav-manage" class="nav-mini" data-focusable="true">
+          <span class="nav-ico" aria-hidden="true">
+            <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M18.5 7H20M4 17h1.5M11 17h9"/><circle cx="15.6" cy="7" r="2.4"/><circle cx="8.2" cy="17" r="2.4"/></svg>
+          </span>
+          <span class="nav-label">Kelola channel</span>
+        </button>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="foot-clock">
+          <span id="sidebar-clock" class="clock-time">--:--</span>
+          <span id="sidebar-day" class="clock-day"></span>
+        </div>
+        <div id="conn-status" class="conn">
+          <span class="conn-dot"></span>
+          <span class="conn-label">Terhubung</span>
+        </div>
+        <div id="nav-count" class="foot-count">Belum ada channel</div>
+        <div class="foot-version">TV IPTV samsung tizen · by ar_sep</div>
+      </div>
+    </nav>
+
+    <main id="main" class="main" tabindex="-1">
+      <div id="views" class="views"></div>
+    </main>
+  </div>
+
+  <!-- ============================ PLAYER ============================ -->
+  <div id="player" class="player hidden" aria-hidden="true">
+    <div id="player-stage" class="player-stage">
+      <!-- Video plane Samsung Tizen (AVPlay). Diperlukan agar video, bukan cuma suara, tampil. -->
+      <object id="avplayer" type="application/avplayer" class="player-av-object"></object>
+    </div>
+
+    <div id="subtitle-layer" class="subtitle-layer sub-md" aria-live="off"></div>
+
+    <!-- Jam dinding: tetap terlihat saat menonton supaya tidak lupa waktu. -->
+    <div id="player-clock" class="player-clock" aria-hidden="true">--:--</div>
+
+    <!-- Info stream: resolusi, bitrate, buffer, frame drop. -->
+    <div id="stream-info" class="stream-info hidden" aria-hidden="true">
+      <div class="si-head"><span>Info stream</span><em id="si-backend">—</em></div>
+      <div class="si-row"><span>Resolusi</span><b id="si-res">—</b></div>
+      <div class="si-row"><span>Codec</span><b id="si-codec">—</b></div>
+      <div class="si-row"><span>Bitrate</span><b id="si-bitrate">—</b></div>
+      <div class="si-row"><span>FPS</span><b id="si-fps">—</b></div>
+      <div class="si-row"><span>Buffer</span><b id="si-buffer">—</b></div>
+      <div class="si-row"><span>Frame drop</span><b id="si-drop">—</b></div>
+    </div>
+
+    <div id="player-loading" class="player-loading hidden">
+      <div class="spinner"></div>
+      <div class="loading-text">Memuat siaran…</div>
+    </div>
+
+    <div id="player-error" class="player-error hidden">
+      <div class="error-card">
+        <div class="error-ico">⚠</div>
+        <h3>Siaran tidak bisa diputar</h3>
+        <p id="player-error-message"></p>
+        <div class="error-actions">
+          <button class="btn" data-focusable="true" data-player-action="close">Tutup</button>
+          <button class="btn btn-primary" data-focusable="true" data-player-action="retry">Coba lagi</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="zap-overlay" class="zap-overlay hidden">
+      <div class="zap-head">
+        <div>
+          <h2>Daftar channel</h2>
+          <p>Panah untuk memilih · OK untuk ganti · RETURN untuk kembali</p>
+        </div>
+      </div>
+      <div id="zap-list" class="zap-list"></div>
+    </div>
+
+    <aside id="epg-panel" class="side-panel hidden" aria-label="Jadwal siaran"></aside>
+    <aside id="track-panel" class="side-panel hidden" aria-label="Audio dan subtitle"></aside>
+
+    <div id="player-info" class="player-info">
+      <div class="pi-progress"><div id="pi-progress-bar" class="pi-progress-bar"></div></div>
+      <div class="pi-main">
+        <div id="pi-logo" class="pi-logo"></div>
+        <div class="pi-text">
+          <div class="pi-top">
+            <span id="pi-number" class="pi-number hidden"></span>
+            <span id="pi-quality" class="badge badge-info"></span>
+            <span id="pi-clock" class="pi-clock"></span>
+          </div>
+          <h1 id="pi-title"></h1>
+          <div id="pi-now" class="pi-now"></div>
+          <div id="pi-next" class="pi-next"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="player-controls" class="player-controls">
+      <button class="pc-btn" data-focusable="true" data-player-action="prev" aria-label="Sebelumnya">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 5.4v13.2L8.6 12z" fill="currentColor" stroke="none"/><rect x="5" y="5.4" width="2.2" height="13.2" rx="1.1" fill="currentColor" stroke="none"/></svg></span>
+        <span class="pc-label">Sebelumnya</span>
+      </button>
+      <button class="pc-btn pc-main" data-focusable="true" data-player-action="toggle" aria-label="Putar atau jeda">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 5.6v12.8L19 12z" fill="currentColor" stroke="none"/></svg></span>
+        <span class="pc-label">Putar / Jeda</span>
+      </button>
+      <button class="pc-btn" data-focusable="true" data-player-action="next" aria-label="Berikutnya">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 5.4v13.2L15.4 12z" fill="currentColor" stroke="none"/><rect x="16.8" y="5.4" width="2.2" height="13.2" rx="1.1" fill="currentColor" stroke="none"/></svg></span>
+        <span class="pc-label">Berikutnya</span>
+      </button>
+      <span class="pc-sep" aria-hidden="true"></span>
+      <button id="btn-fav" class="pc-btn" data-focusable="true" data-player-action="favorite" aria-label="Favorit">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.6 2.62 5.31 5.86.85-4.24 4.13 1 5.84L12 16.98l-5.24 2.75 1-5.84L3.52 9.76l5.86-.85z"/></svg></span>
+        <span class="pc-label">Favorit</span>
+      </button>
+      <button id="btn-mute" class="pc-btn" data-focusable="true" data-player-action="mute" aria-label="Bisu">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.4L12 5.2v13.6L7.4 14.6H4z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.6a7.4 7.4 0 0 1 0 10.8"/></svg></span>
+        <span class="pc-label">Bisu</span>
+      </button>
+      <button class="pc-btn" data-focusable="true" data-player-action="list" aria-label="Daftar channel">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg></span>
+        <span class="pc-label">Daftar</span>
+      </button>
+      <button class="pc-btn" data-focusable="true" data-player-action="epg" aria-label="Jadwal">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.6"/><path d="M8 3.2v3.6M16 3.2v3.6M3 10h18"/><path d="M7.6 14.2h2M11 14.2h2M14.4 14.2h2M7.6 17.4h2M11 17.4h2"/></svg></span>
+        <span class="pc-label">Jadwal</span>
+      </button>
+      <button class="pc-btn" data-focusable="true" data-player-action="tracks" aria-label="Audio dan teks">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.4v-2.2a8 8 0 0 1 16 0v2.2"/><rect x="2.4" y="13.4" width="4.6" height="7.2" rx="2.1"/><rect x="17" y="13.4" width="4.6" height="7.2" rx="2.1"/></svg></span>
+        <span class="pc-label">Audio/Teks</span>
+      </button>
+      <button class="pc-btn" data-focusable="true" data-player-action="aspect" aria-label="Rasio layar">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.2V4h5.2M20 9.2V4h-5.2M4 14.8V20h5.2M20 14.8V20h-5.2"/></svg></span>
+        <span class="pc-label">Rasio</span>
+      </button>
+      <button class="pc-btn" data-focusable="true" data-player-action="info" aria-label="Info stream">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 10.8v5.4"/><circle cx="12" cy="7.7" r="1.05" fill="currentColor" stroke="none"/></svg></span>
+        <span class="pc-label">Info</span>
+      </button>
+      <span class="pc-sep" aria-hidden="true"></span>
+      <button class="pc-btn pc-close" data-focusable="true" data-player-action="close" aria-label="Tutup">
+        <span class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6.2 6.2 11.6 11.6M17.8 6.2 6.2 17.8"/></svg></span>
+        <span class="pc-label">Tutup</span>
+      </button>
+    </div>
+
+    <div id="volume-indicator" class="volume-indicator"></div>
+  </div>
+
+  <!-- Input nomor channel (remote 0–9); di luar #player agar tampil di layar mana pun -->
+  <div id="chno-entry" class="chno-entry hidden" aria-live="polite">
+    <div class="chno-num"></div>
+    <div class="chno-name"></div>
+  </div>
+
+  <script src="js/core/util.js"></script>
+  <script src="js/core/hash.js"></script>
+  <script src="js/core/db.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/keys.js"></script>
+  <script src="js/core/focus.js"></script>
+  <script src="js/core/ui.js"></script>
+
+  <script src="js/data/net.js"></script>
+  <script src="js/data/m3u.js"></script>
+  <script src="js/data/xmltv.js"></script>
+  <script src="js/data/xtream.js"></script>
+  <script src="js/data/playlists.js"></script>
+  <script src="js/data/epg.js"></script>
+  <script src="js/data/library.js"></script>
+  <script src="js/data/backup.js"></script>
+
+  <script src="js/player.js"></script>
+  <script src="js/reminder.js"></script>
+
+  <script src="js/views/common.js"></script>
+  <script src="js/views/home.js"></script>
+  <script src="js/views/browse.js"></script>
+  <script src="js/views/epg.js"></script>
+  <script src="js/views/manage.js"></script>
+  <script src="js/views/search.js"></script>
+  <script src="js/views/playlists.js"></script>
+  <script src="js/views/epg-sources.js"></script>
+  <script src="js/views/epg-map.js"></script>
+  <script src="js/views/settings.js"></script>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
