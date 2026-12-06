@@ -5,6 +5,18 @@
 const SettingsView = (() => {
   const S = () => Store.state.settings;
 
+  const APP_URL = 'https://github.com/arifstia/tv-iptv-android';
+
+  /** Versi asli dari APK kalau jalan di Android; versi web kalau di Tizen. */
+  function appVersion() {
+    try {
+      if (window.AndroidPlayer && typeof AndroidPlayer.appVersion === 'function') {
+        return AndroidPlayer.appVersion();
+      }
+    } catch (e) { /* ignore */ }
+    return '2.2.1';
+  }
+
   function row(act, title, sub, value = '', extra = '') {
     return `<button class="set-row" data-focusable="true" data-act="${act}">
       <span class="set-label"><span class="set-title">${V.esc(title)}</span>${sub ? `<span class="set-sub">${V.esc(sub)}</span>` : ''}</span>
@@ -93,7 +105,7 @@ const SettingsView = (() => {
         ])}
 
         ${section('Tentang', [
-          row('about', 'TV IPTV samsung tizen', 'Versi 2.2.1 · by ar_sep', ''),
+          row('about', 'TV IPTV samsung tizen', `Versi ${appVersion()} · by ar_sep`, ''),
         ], `Pemutar: ${Player.backendName()} · ${screen.width}×${screen.height}${Player.lastTuning().length ? ' · Tuning aktif: ' + Player.lastTuning().join(', ') : ''}`)}
       </div>`);
 
@@ -484,24 +496,52 @@ const SettingsView = (() => {
 
   // ------------------------------------------------------------------- about
   function showAbout() {
+    const bridge = window.AndroidPlayer || null;
+    const isAndroid = !!bridge;
     let model = 'Tidak diketahui';
-    try { if (typeof webapis !== 'undefined' && webapis.productinfo) model = webapis.productinfo.getModel(); } catch (e) { /* ignore */ }
+    try {
+      if (typeof webapis !== 'undefined' && webapis.productinfo) model = webapis.productinfo.getModel();
+    } catch (e) { /* ignore */ }
+    if (isAndroid && typeof bridge.deviceModel === 'function') {
+      try { model = bridge.deviceModel() || model; } catch (e) { /* ignore */ }
+    }
     const counts = Library.counts();
+    const note = isAndroid
+      ? 'Video diputar native oleh ExoPlayer (Media3). Format yang codec-nya tidak didukung perangkat tidak bisa diputar.'
+      : 'Aplikasi ini memakai AVPlay untuk decoding hardware di TV Samsung. Codec/format yang tidak didukung TV tidak bisa diputar — tidak ada emulasi.';
+
+    const actions = [];
+    if (isAndroid) actions.push({ label: 'Bagikan', value: 'share' });
+    actions.push({ label: 'Buka GitHub', value: 'github' });
+    actions.push({ label: 'Tutup', value: null, primary: true });
+
     UI.open({
       title: 'TV IPTV samsung tizen',
-      subtitle: 'Versi 2.2.1 · by ar_sep',
+      subtitle: `Versi ${appVersion()} · by ar_sep`,
       html: `<div class="about-grid">
-        <div><span>Model TV</span><b>${V.esc(model)}</b></div>
+        <div><span>${isAndroid ? 'Perangkat' : 'Model TV'}</span><b>${V.esc(model)}</b></div>
         <div><span>Resolusi</span><b>${screen.width}×${screen.height}</b></div>
         <div><span>Pemutar</span><b>${V.esc(Player.backendName())}</b></div>
         <div><span>Channel</span><b>${counts.total}</b></div>
         <div><span>Playlist</span><b>${Playlists.list().length}</b></div>
         <div><span>EPG</span><b>${EPG.enabledSources().length} sumber</b></div>
       </div>
-      <p class="modal-text dim">Aplikasi ini memakai AVPlay untuk decoding hardware di TV Samsung.
-      Codec/format yang tidak didukung TV tidak bisa diputar — tidak ada emulasi.</p>`,
-      actions: [{ label: 'Tutup', value: null, primary: true }],
+      <p class="modal-text dim">${V.esc(note)}</p>
+      <p class="modal-text dim">Open source (GPL-3.0) · github.com/arifstia/tv-iptv-android</p>`,
+      actions,
       width: '620px',
+    }).then(action => {
+      if (action === 'share' && isAndroid) {
+        try {
+          bridge.share('TV IPTV samsung tizen — IPTV open source untuk Android & Samsung Tizen. by ar_sep\n' + APP_URL);
+        } catch (e) { /* ignore */ }
+      } else if (action === 'github') {
+        if (isAndroid) {
+          try { bridge.openUrl(APP_URL); } catch (e) { /* ignore */ }
+        } else {
+          try { window.open(APP_URL, '_blank'); } catch (e) { /* ignore */ }
+        }
+      }
     });
   }
 
